@@ -37,9 +37,8 @@ export function useHotelWebSocket({
   onAvailabilityRef.current = onAvailabilityChange;
 
   const buildWebSocketUrl = useCallback(() => {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    // Django backend runs on port 8000
-    const host = '127.0.0.1:8000';
+    const apiBase = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    const wsBase = apiBase.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
 
     let path = 'ws/hotel-notifications/';
     if (channelType === 'availability') {
@@ -52,7 +51,7 @@ export function useHotelWebSocket({
       path = `${path}${hotelId}/`;
     }
 
-    return `${protocol}//${host}/${path}`;
+    return `${wsBase}/${path}`;
   }, [channelType, hotelId]);
 
   const connect = useCallback(() => {
